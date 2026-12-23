@@ -1,10 +1,12 @@
-    64 lines      2524 bytes  a42a2df1da41aa3b3a5446a9932d87fa23d23e7fc0664228a32f02275a6c225a  Seventeen.lean
+    74 lines      3044 bytes  5059613e7af8ecae2c7dc4dc6528ce751c72c84041e158db04e65b945ac41ee8  Seventeen.lean
     38 lines      2172 bytes  10e90a4d201398a29a32f105bf64c09576fffa86c5f036e713ae0bd2f621798d  Seventeen/Statement.lean
+    53 lines      3620 bytes  edd0c574da70780bef89eb6aa376457bcc96523a5254de6e0a16786daeed3164  Seventeen/AllBest.lean
    200 lines     10876 bytes  c26bcd8ce5bc4839df06992f7f81406bc42cb7bc26bef9ccdfda33cf493e7388  Seventeen/Geometry/Separation.lean
     34 lines      2048 bytes  67ac0bac1745ecebaed5c5a73a6ee48d812c8d729c5b749ee4d23a71e66c7d02  Seventeen/Geometry/Polygon.lean
    149 lines      8194 bytes  394adc95886a516aeb8cf15b1ec3a5e0a993b3d17ce0de7e44e8bccc1de99088  Seventeen/Geometry/Ball.lean
-    39 lines      2421 bytes  440a12579ed956ef970184df84695a29c504aa660e161c11e54e8a5594202cf9  Seventeen/Bidwell/Numbers.lean
-   202 lines     12365 bytes  c9a634276ff3874cb3a66d2b0d4bfca858086877ac5083c091967ba825027bd0  Seventeen/Bidwell/Packing.lean
+    45 lines      2464 bytes  84cc5f5688094bf937ae385b590c3d167a436094259da8d9ad4fe55974344f36  Seventeen/Bidwell/Numbers.lean
+   233 lines     13955 bytes  ac0a207cc175d3162783f506b0cc6157c48404b5fbda47f31151c89ff0a404c6  Seventeen/Bidwell/Family.lean
+    84 lines      5233 bytes  3ac2b83156dd10421054d955eebf229392c0be634875c38ca3cdb4708030300c  Seventeen/Bidwell/Packing.lean
    152 lines      9954 bytes  58cfe4403f21bdc51f46ce2cc0a42c834934a876c60ab9e84b44d3d16610d983  Seventeen/Checker/Check.lean
    103 lines      6716 bytes  9672e0135562d46946845c1ca8d0bbf9519b39c311977a5c2fa907a65175ade4  Seventeen/Checker/Grid.lean
     91 lines      6378 bytes  479fae22bd60244395d651d9eb908827d4ba6ff35999a7fc869aabca26bf78ca  Seventeen/Checker/Load.lean
@@ -18,7 +20,7 @@
     61 lines      3344 bytes  224c5bc864bdd694bdfb8ca5803cacf1c6071e2b68d14ebf5109ae8edd2b3dfa  Seventeen/Cells/Cells.lean
     46 lines      2022 bytes  f86b4dfb0c0c0a938a022f52a8b8a522a763c5c82dbc9898de99ebcd0359e977  Seventeen/Cells/Table.lean
     18 lines       971 bytes  1b127bde2f57835cb0ccf866006c24322e4d7be42ab107d68f5dc1dbe6721234  Seventeen/Cells/TableBalls.lean
-   150 lines      8491 bytes  baf618dfb9461d99b00697c7a5504954bb451806e5f79777e83eca2914147033  Seventeen/Cells/Cover.lean
+   168 lines     10204 bytes  174f98dd79538a84d0a76994100bf665e7bb6b9ff22c2699957520e461ecbfd3  Seventeen/Cells/Cover.lean
     21 lines      1280 bytes  a2a6a30cda45d27b8eb22f5b2ffffc8ffbf84fc477e5eca91eb0540d89f984e1  Seventeen/Certificates/CellPlaces.lean
      8 lines       536 bytes  f2765128ef8ade5ae6e6f8f8813614ab01d8459bb328fe1b27c55be19126425c  Seventeen/Certificates/Twins.lean
      5 lines       272 bytes  4fa0004233ce65c2470570e4adc1c553d211b0d50a8b0d152e32d643fae50892  Seventeen/Certificates/TwinsTests.lean
@@ -38,13 +40,17 @@
     17 lines      1547 bytes  713387c4f9b702bfcc0f9a19d15340eb8973a16ba27d5344cc7eddc55d541e9e  Seventeen/Chain/Stage3.lean
      5 lines       272 bytes  240c07b8d7e547d29c3517a17b4af9cf63139bdf6191b7865f68dfcb466c543d  Seventeen/Chain/Stage3Tests.lean
     58 lines      3695 bytes  4e670996a39b98dab4fc7bb89608c27e9d00179abc6740950dc21a3d199e41dc  Seventeen/Chain/End.lean
-   102 lines      6724 bytes  9190921c0c467af0f506a132717232f70e45fcd779c10edb69850be27f73403d  Seventeen/Meaning/Bridge.lean
+   100 lines      6679 bytes  0faa77e4e12b6109ba74f58dd62eff0b7ce274579f86a20a59d3c509d79b8a83  Seventeen/Meaning/Bridge.lean
     31 lines      1631 bytes  fb9899d9b09637be72be8265a0d8ad20c04b219b5b0660bd87dcd7acfdb8eafd  Seventeen/Meaning/Groups.lean
     16 lines       883 bytes  779acab3b42d407f1a4c5b1d7c158525edd6d5f583601dafaed37137c45c7183  Seventeen/Meaning/Captured.lean
-   169 lines     10221 bytes  c9fee5238cede15585c47e15e0966ab7a0eaa5569f771817fa61fe85ab9c9519  Seventeen/LastStep/Contacts.lean
-   143 lines     10050 bytes  aad6d56b06c433cba8c53d5ef204f72a440afa9e56d2347d798454a5b3a0b4b6  Seventeen/LastStep/Angles.lean
-   136 lines      8526 bytes  9c7c7c7b347110d23002249f9ec71c045d770640c32fe1b0f397fa159aadc180  Seventeen/LastStep/NoSmaller.lean
-    27 lines      1449 bytes  c3e8286c44ad8ad64522c6852c133ce400bd0f023a2c284527ca73394f20f6b3  Seventeen/Main.lean
+   216 lines     13530 bytes  7908788d669d1c4c5c6bcf397e85ab7dc4dc8a74a326b5cb33870b81947d9c9b  Seventeen/LastStep/Contacts.lean
+   174 lines     11916 bytes  cf848eb4a3c09ab7ef6c1c92dfa5c7e6f1dd0028332fe5881292864a7d8d0cbf  Seventeen/LastStep/Angles.lean
+   140 lines      9070 bytes  dc6cca8ea99a47d05d14c1c67fc2b4a24785d255aab3b01253740705088436bd  Seventeen/LastStep/NoSmaller.lean
+    52 lines      3414 bytes  73660129ef0ffa9fc8e8a54fe6edb89038014eea568a49e0f774148ae2bba913  Seventeen/Best/Parts.lean
+    98 lines      6676 bytes  9978463f1b82348b5bc6c513723c77b11a8e427043035f18bba53caae5733cf7  Seventeen/Best/Rigid.lean
+   177 lines      9318 bytes  b09d9934c3dd8c4b847d4173d087533fbbdd5ef276c96f2172170df55ff4b507  Seventeen/Best/Loose.lean
+    30 lines      1757 bytes  95fbf40d9a65f4f01522cc40efa332baa215de7048d128d168c7790c710df2b1  Seventeen/Best/Found.lean
+    36 lines      2138 bytes  b3ab36285629c4a5eeba4e314a1f4746120c1d9e6fb6424da5dd3db26435f448  Seventeen/Main.lean
   6223 lines     75746 bytes  fecb92c96f029434a86da62f554977df193b7c9ea97923292d94a45a6a321809  data/48/1/1005566.txt
   7361 lines     93310 bytes  3d98dcd9d1e38b85c613505a37853b7685ca3bb16a07a18570f9b57795128f70  data/48/1/1014911.txt
   9419 lines    111575 bytes  7fc0a82273f1500ff9e87817939c113a8837fa8faad3dd8a58fc27ad2d949dff  data/48/1/1015083.txt
@@ -131,8 +137,10 @@
    110 lines      1308 bytes  53ec3ee5af95789ed444425b1688a728400124e5997137505a1a2e0ac43ecda4  data/twins/3072.txt
    220 lines      3064 bytes  f003e53fff7f88cce590ec5b496ba5fb3269f6033b5b66b37c644b84bc83031a  data/twins/48.txt
    164 lines      2176 bytes  87fbd5281a9070eecc3d90f63a07b09f4c8905a3886c965dd616a458726f7576  data/twins/768.txt
-    34 lines      1975 bytes  a891e0da17c511a83f5455e33ea87c24494bbdf6e21fab94f1a44d5b6bb3c1f4  LICENSES.md
-    75 lines      5355 bytes  5cea4bcb1f7f5a4098b076d0c27bfe2dc9cc27f6db1ad90ad339f29b3efe852c  README.md
+     2 lines        90 bytes  d65b95b59684d99129fd45a00ff050e6b7085dabce5621396ddbf0c047628353  .gitattributes
+     1 lines         7 bytes  fde850d24186b6e99c8c0debd641fb3ab85198b109eb66f71a1fea02bd6ea1b3  .gitignore
+    34 lines      2013 bytes  617c49cf470b1171bd8412c15bf811f9bb31fa122b26f06c2c4512cbd2b710c4  LICENSES.md
+    95 lines      7142 bytes  9a9e370110152c218dbad25a9dfbd6271aa8c9710b1f998f24bc136b1f5ed657  README.md
     18 lines      1161 bytes  457d8e7d6defd3dc07c5c61c77682b3194aa84a63585bad2f1ec437d22c225da  check.sh
     96 lines      3156 bytes  5788c7b3802b820f2687a9998fec64805a80786ca8d323f84a7b53166473027b  lake-manifest.json
     11 lines       242 bytes  3220441141e5c6069a0114afcb8760ca86d822b8d08f53fc2b1372be45ccdb3e  lakefile.toml

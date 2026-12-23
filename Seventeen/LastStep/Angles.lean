@@ -2,8 +2,9 @@ import Seventeen.Bidwell.Numbers
 import Seventeen.LastStep.Contacts
 import Seventeen.Cells.TableBalls
 
-/-! Five inequalities between four angles and two lengths exclude each other. They are the equations of `endpoint` in the
-same order, with `≤` for `=`: (1) to (4) are `h1` to `h4` of `five`, and (5) is `Fall`. The angles are written as steps from Bidwell's: `θ + ρ` for B, `θ + σ` for F, `θ + τ` for D and `φ + γ` for G. -/
+/-! Five inequalities between four angles and two lengths hold in a box of side `S ≤ L` only at Bidwell's packing. They are the
+equations of `Endpoint` in the same order, with `≤` for `=`: (1) to (4) are `h1` to `h4` of `Chains`, and (5) is `Fall`. The angles
+are written as steps from Bidwell's: `θ + ρ` for B, `θ + σ` for F, `θ + τ` for D and `φ + γ` for G. -/
 open Real Ball Sq
 open Set (Icc)
 
@@ -13,17 +14,24 @@ namespace Vertex
 angle `x`, and through F, at the angle `f`. The way passes from the first square to F at the place `β`. -/
 def Fall (S f x β : ℝ) : Prop := 3 * cos (f - x) + β * sin (f - x) ≤ sin f * (S - 2) + cos f * (S - 3)
 
-section
-variable {θ φ L X Y X' Y' ρ σ τ γ : ℝ} (ic : cos θ ∈ ends 0.768228 0.768229) (is : sin θ ∈ ends 0.640176 0.640177)
-  (id : cos φ ∈ ends 0.802569 0.80257) (ie : sin φ ∈ ends (-0.596559) (-0.596558))
-  (iL : L ∈ ends 4.67552 4.67554) (iX : X' ∈ ends 0.8282 0.82821) (iY : Y' ∈ ends 0.56206 0.56208)
+/-- The five inequalities in a box of side `S`, with the angles `r`, `f`, `t`, `g` of B, F, D and G and the gaps `X`, `Y` at P and Q. -/
+structure Chains (S r f t g X Y : ℝ) : Prop where
+  h1 : 2 + sin r * cos r ≤ cos r * (S - 2 - X) + sin r * (S - 3)
+  h2 : 2 ≤ cos f * (S - 3) + sin f * (S - 3 - Y)
+  h3 : 1 ≤ cos g * X - sin g * Y
+  h4 : 2 + cos (t - g) + sin (t - g) ≤ cos t * (S - 2) + sin t * (S - 3) - cos (t - g) * (sin g * Y)
+  hB : ∀ β ∈ ends 0.15 0.36, Fall S f r β
+  hD : ∀ β ∈ ends 0.15 0.36, Fall S f t β
 
-include ic is iL in
-/-- *Balance:* for every `ν` in this range there is a place `β` at which inequality (5) gives `0 < sin ρ + ν sin σ`. -/
+variable {θ φ L X Y X' Y' ρ σ τ γ : ℝ} (n : Endpoint (cos θ) (sin θ) (cos φ) (sin φ) X' Y' L)
+include n
+
+/-- *Balance:* for every `ν` in this range there is a place `β` at which inequality (5) gives `0 ≤ sin ρ + ν sin σ`, and `0 <` in a
+smaller box. -/
 theorem balance {j} (hj : j = B ∨ j = D) (hx : In (dir (θ + ρ)) (table j).2) (hf : In (dir (θ + σ)) (table F).2)
-    (e : sin θ * (L - 2) + cos θ * (L - 3) = 3) {S : ℝ} (wide : 0 < (cos (θ + σ) + sin (θ + σ)) * (L - S))
-    (h : ∀ β ∈ ends 0.15 0.36, Fall S (θ + σ) (θ + ρ) β) {ν : ℝ} (iν : ν ∈ ends 2.25 3.2) :
-    0 < sin ρ + ν * sin σ := by
+    {S : ℝ} (hS : S ≤ L) (h : ∀ β ∈ ends 0.15 0.36, Fall S (θ + σ) (θ + ρ) β) {ν : ℝ} (iν : ν ∈ ends 2.25 3.2) :
+    Sharp 0 (sin ρ + ν * sin σ) (S = L) := by
+  have ⟨ic, is, _, _, _, _, iL, _, _, _, _, e⟩ := n
   obtain ⟨iC, x0⟩ : cos ρ ∈ ends 0.96 1.04 ∧ sin ρ ∈ Icc ((-0.0112 : ℚ) : ℝ) (0.1 : ℚ) := by
     obtain ⟨hc, hs⟩ := hx.diff (.mk ic is)
     rcases hj with rfl | rfl <;> exact ⟨round hc, bounds hs _ _⟩
@@ -33,7 +41,8 @@ theorem balance {j} (hj : j = B ∨ j = D) (hx : In (dir (θ + ρ)) (table j).2)
   push_cast at x0 f0 ν0
   -- if `sin ρ` is large there is nothing to show
   rcases lt_or_ge 0.024 (sin ρ) with hx | hx
-  · nlinarith only [hx, f0.1, ν0.1, ν0.2]
+  · have o : 0 < sin ρ + ν * sin σ := by nlinarith only [hx, f0.1, ν0.1, ν0.2]
+    exact ⟨o.le, fun h => absurd h o.not_ge⟩
   have ix : sin ρ ∈ ends (-0.0112) 0.024 := mem_ends (by push_cast; exact ⟨x0.1, hx⟩)
   have c0 := pos (x := 1 + cos ρ) (by enclose)
   have im : sin ρ / (1 + cos ρ) ∈ ends (-0.0058) 0.0123 := mem_div ix (by enclose)
@@ -42,20 +51,21 @@ theorem balance {j} (hj : j = B ∨ j = D) (hx : In (dir (θ + ρ)) (table j).2)
       cos θ * (L - 2) - sin θ * (L - 3) - 3 * sin ρ - ν * cos σ * (3 * (sin ρ / (1 + cos ρ))) :=
     ⟨_, mem_div (by enclose) (by enclose), div_mul_cancel₀ _ (pos (by enclose)).ne'⟩
   have b0 := pos (x := cos σ * (3 * (sin ρ / (1 + cos ρ)) + β)) (by enclose)
+  have w0 := pos (mem_add hf.1 hf.2)
   have h := h β iβ
-  simp only [Fall, add_sub_add_left_eq_sub, cos_add, sin_add, cos_sub, sin_sub] at h wide
-  refine (mul_pos_iff_of_pos_left b0).1 ?_
-  linarith only [h, wide, congrArg (cos σ * ·) e, congrArg (3 * cos σ * ·) e', congrArg (sin σ * ·) eβ]
+  have key : (cos (θ + σ) + sin (θ + σ)) * (L - S) ≤ cos σ * (3 * (sin ρ / (1 + cos ρ)) + β) * (sin ρ + ν * sin σ) := by
+    simp only [Fall, add_sub_add_left_eq_sub, cos_add, sin_add, cos_sub, sin_sub] at h ⊢
+    linarith only [h, congrArg (cos σ * ·) e, congrArg (3 * cos σ * ·) e', congrArg (sin σ * ·) eβ]
+  exact ⟨(mul_nonneg_iff_of_pos_left b0).1 ((mul_nonneg w0.le (sub_nonneg.2 hS)).trans key), fun h =>
+    (sub_eq_zero.1 (eq_zero_of w0 (sub_nonneg.2 hS) (key.trans (mul_nonpos_of_nonneg_of_nonpos b0.le h)))).symm⟩
 
-include ic is iL iX iY in
 /-- *What P and Q lose:* the more B turns, the less room P leaves on its right, and the more F turns, the less room Q
 leaves above. -/
-theorem loss (e1 : cos θ * (L - 2 - X') + sin θ * (L - 3) = 2 + sin θ * cos θ)
-    (h1 : 2 + sin (θ + ρ) * cos (θ + ρ) ≤ cos (θ + ρ) * (L - 2 - X) + sin (θ + ρ) * (L - 3))
-    (e2 : cos θ * (L - 3) + sin θ * (L - 3 - Y') = 2)
+theorem loss (h1 : 2 + sin (θ + ρ) * cos (θ + ρ) ≤ cos (θ + ρ) * (L - 2 - X) + sin (θ + ρ) * (L - 3))
     (h2 : 2 ≤ cos (θ + σ) * (L - 3) + sin (θ + σ) * (L - 3 - Y)) :
     (∃ p ∈ ends 0.0757 0.0759, p * sin ρ ≤ cos (θ + ρ) * (X' - X)) ∧
       ∃ q ∈ ends 0.2172 0.2173, q * sin σ ≤ sin (θ + σ) * (Y' - Y) := by
+  have ⟨ic, is, _, _, iX, iY, iL, e1, e2, _, _, _⟩ := n
   have rest := mul_nonneg (sub_nonneg.2 (cos_le_one ρ)) (show 0 ≤ 2 - sin (θ + (θ + ρ)) - sin θ * cos θ by
     linarith only [sin_le_one (θ + (θ + ρ)), sq_nonneg (sin θ - cos θ), cos_sq_add_sin_sq θ])
   simp only [sin_add, cos_add] at h1 h2 rest ⊢
@@ -66,16 +76,15 @@ theorem loss (e1 : cos θ * (L - 2 - X') + sin θ * (L - 3) = 2 + sin θ * cos �
   · refine ⟨sin θ * (L - 3) - cos θ * (L - 3 - Y'), round (by enclose), ?_⟩
     linear_combination h2 + 2 * cos_le_one σ + cos σ * e2
 
-include ic is id ie iL iX iY in
 /-- *The angle of G drops out:* add `l` times inequality (3) to (4), with the `l` for which `sin γ` cancels. The rest is
-of second order, a sum of squares with positive factors. -/
+of second order, a sum of squares with positive factors, and vanishes only if G does not turn. -/
 theorem without_G (ht : In (dir (θ + τ)) (table D).2) (hg : In (dir (φ + γ)) (table G).2)
-    (e3 : cos φ * X' - sin φ * Y' = 1) (h3 : 1 ≤ cos (φ + γ) * X - sin (φ + γ) * Y)
-    (e4 : 2 + cos (θ - φ) + sin (θ - φ) = cos θ * (L - 2) + sin θ * (L - 3) - cos (θ - φ) * (sin φ * Y'))
+    (h3 : 1 ≤ cos (φ + γ) * X - sin (φ + γ) * Y)
     (h4 : 2 + cos (θ + τ - (φ + γ)) + sin (θ + τ - (φ + γ)) ≤
       cos (θ + τ) * (L - 2) + sin (θ + τ) * (L - 3) - cos (θ + τ - (φ + γ)) * (sin (φ + γ) * Y)) :
-    ∃ l ∈ ends 12 12.1, ∃ w ∈ ends 0.014 0.0142, l * cos (φ + γ) * (X' - X) -
-      (l + cos (θ + τ - (φ + γ))) * sin (φ + γ) * (Y' - Y) + w * sin τ ≤ 0 := by
+    ∃ l ∈ ends 12 12.1, ∃ w ∈ ends 0.014 0.0142, Sharp 0 ((l + cos (θ + τ - (φ + γ))) * sin (φ + γ) * (Y' - Y) -
+      l * cos (φ + γ) * (X' - X) - w * sin τ) (sin γ = 0) := by
+  have ⟨ic, is, id, ie, iX, iY, iL, _, _, e3, e4, _⟩ := n
   obtain ⟨iC, iS⟩ := ht.diff (.mk ic is)
   obtain ⟨iC', iS'⟩ := hg.diff (.mk id ie)
   have p := cos_sq_add_sin_sq γ
@@ -95,21 +104,19 @@ theorem without_G (ht : In (dir (θ + τ)) (table D).2) (hg : In (dir (φ + γ))
   have a1 := pos (x := 2 + K * (e * Y') - (M - K + M * (e * Y')) * T' - K * ((e * C' + d * T') * Y') - u) (by enclose)
   have a2 := pos (x := l + (M - K + M * (e * Y')) * T - K * (e * Y') - (K + M) * C - K * ((e * C' + d * T') * Y') * C +
     M * (e * Y') * (T * C' - C * T') + M * (d * Y') * C * (1 + C') - u) (by enclose)
-  have second := add_nonneg (add_nonneg (mul_nonneg c1 a1.le) (mul_nonneg c1' a2.le)) (mul_nonneg (pos iu).le a3)
   refine ⟨l, il, s * (L - 2) - c * (L - 3) - M + K - M * (e * Y'), round (by enclose), ?_⟩
   have l0 := (pos il).le
   subst eK eM eu
-  linear_combination l * h3 + h4 + second - C * e4 + l * C' * e3 + T' * el - (s * d - c * e) * (d * Y') * C * p
-end
+  refine .of a2 c1' (by
+    linear_combination l * h3 + h4 + mul_nonneg c1 a1.le + mul_nonneg (pos iu).le a3 - C * e4 + l * C' * e3 + T' * el -
+      (s * d - c * e) * (d * Y') * C * p) fun h => pow_eq_zero_iff two_ne_zero |>.1 (by linear_combination p + (1 + C') * h)
 
-/-- **The vertex.** The five inequalities between the angles `r`, `f`, `t`, `g` of B, F, D and G exclude each other. -/
-theorem five {a b L S r f t g X Y : ℝ} (h : Bidwell a b L) (hS : S < L) (hr : In (dir r) (table B).2)
-    (hf : In (dir f) (table F).2) (ht : In (dir t) (table D).2) (hg : In (dir g) (table G).2)
-    (h1 : 2 + sin r * cos r ≤ cos r * (S - 2 - X) + sin r * (S - 3))
-    (h2 : 2 ≤ cos f * (S - 3) + sin f * (S - 3 - Y)) (h3 : 1 ≤ cos g * X - sin g * Y)
-    (h4 : 2 + cos (t - g) + sin (t - g) ≤ cos t * (S - 2) + sin t * (S - 3) - cos (t - g) * (sin g * Y))
-    (hB : ∀ β ∈ ends 0.15 0.36, Fall S f r β) (hD : ∀ β ∈ ends 0.15 0.36, Fall S f t β) : False := by
-  obtain ⟨θ, φ, X', Y', ⟨ic, is⟩, ⟨id, ie⟩, iL, iX, iY, e1, e2, e3, e4, e5⟩ := endpoint h
+/-- **The vertex.** In a box of side `S ≤ L` the five inequalities hold only for `S = L` and Bidwell's angles and gaps. -/
+theorem five {S r f t g : ℝ} (hS : S ≤ L) (hr : In (dir r) (table B).2) (hf : In (dir f) (table F).2) (ht : In (dir t) (table D).2)
+    (hg : In (dir g) (table G).2) (h : Chains S r f t g X Y) :
+    S = L ∧ (dir r = dir θ ∧ dir f = dir θ ∧ dir t = dir θ ∧ dir g = dir φ) ∧ X = X' ∧ Y = Y' := by
+  have ⟨ic, is, id, ie, _, _, _, _, _, _, _, _⟩ := n
+  obtain ⟨h1, h2, h3, h4, hB, hD⟩ := h
   obtain ⟨ρ, rfl⟩ : ∃ ρ, r = θ + ρ := ⟨r - θ, by ring⟩
   obtain ⟨σ, rfl⟩ : ∃ σ, f = θ + σ := ⟨f - θ, by ring⟩
   obtain ⟨τ, rfl⟩ : ∃ τ, t = θ + τ := ⟨t - θ, by ring⟩
@@ -118,26 +125,50 @@ theorem five {a b L S r f t g X Y : ℝ} (h : Bidwell a b L) (hS : S < L) (hr : 
   have ⟨fc, fs⟩ := hf
   have ⟨tc, ts⟩ := ht
   have ⟨gc, gs⟩ := hg
-  simp only [dir] at ic is id ie rc rs fc fs tc ts gc gs
+  simp only [dir] at rc rs fc fs tc ts gc gs
   -- a larger box only helps
-  have wB := mul_pos (pos (mem_add rc rs)) (sub_pos.2 hS)
-  have wF := mul_pos (pos (mem_add fc fs)) (sub_pos.2 hS)
-  have wD := mul_pos (pos (mem_add tc ts)) (sub_pos.2 hS)
-  have r0 {ν : ℝ} := balance (ν := ν) ic is iL (.inl rfl) hr hf e5 wF hB
-  have t0 {ν : ℝ} := balance (ν := ν) ic is iL (.inr rfl) ht hf e5 wF hD
-  obtain ⟨⟨p, ip, x1⟩, q, iq, y1⟩ := loss (ρ := ρ) (σ := σ) (X := X) (Y := Y) ic is iL iX iY
-    e1 (by linarith only [h1, wB]) e2 (by linarith only [h2, wF])
-  obtain ⟨l, il, w, iw, key⟩ := without_G ic is id ie iL iX iY ht hg e3 h3 e4 (by linarith only [h4, wD])
-  rw [cos_sub (θ + τ)] at key
-  generalize cos (θ + ρ) = c, sin (θ + σ) = s, cos (θ + τ) = c', sin (θ + τ) = s', cos (φ + γ) = d, sin (φ + γ) = e at *
-  -- the sum, with the `ν` for which its terms are in balance
-  obtain ⟨ν, iν, eν⟩ : ∃ ν ∈ ends 2.25 3.2,
-      ν * (s * (l * d) * p + c * s * w) = c * ((l + (c' * d + s' * e)) * -e) * q :=
+  have wB := mul_nonneg (pos (mem_add rc rs)).le (sub_nonneg.2 hS)
+  have wF := mul_nonneg (pos (mem_add fc fs)).le (sub_nonneg.2 hS)
+  have wD := mul_nonneg (pos (mem_add tc ts)).le (sub_nonneg.2 hS)
+  have r0 {ν : ℝ} := balance (ν := ν) n (.inl rfl) hr hf hS hB
+  have t0 {ν : ℝ} := balance (ν := ν) n (.inr rfl) ht hf hS hD
+  obtain ⟨⟨p, ip, x1⟩, q, iq, y1⟩ := loss (X := X) (Y := Y) n (by linarith only [h1, wB]) (by linarith only [h2, wF])
+  obtain ⟨l, il, w, iw, key⟩ := without_G n ht hg h3 (by linarith only [h4, wD])
+  have ck : cos (θ + τ - (φ + γ)) ∈ ends 0.05 0.3 := cos_sub (θ + τ) _ ▸ round (by enclose)
+  have o₁ := pos (x := l * cos (φ + γ)) (by enclose)
+  have o₂ := pos (x := (l + cos (θ + τ - (φ + γ))) * -sin (φ + γ)) (by enclose)
+  have o₃ := mul_pos (pos rc) (pos fs)
+  have o₄ := mul_pos (mul_pos (pos fs) o₁) (pos ip)
+  have o₅ := mul_pos o₃ (pos iw)
+  -- the sum, with the `ν` for which its terms are in balance; no term is negative, so all vanish
+  obtain ⟨ν, iν, eν⟩ : ∃ ν ∈ ends 2.26 3.19, ν * (sin (θ + σ) * (l * cos (φ + γ)) * p + cos (θ + ρ) * sin (θ + σ) * w) =
+      cos (θ + ρ) * ((l + cos (θ + τ - (φ + γ))) * -sin (φ + γ)) * q :=
     ⟨_, mem_div (by enclose) (by enclose), div_mul_cancel₀ _ (pos (by enclose)).ne'⟩
-  have o₁ := pos (x := s * (l * d)) (by enclose)
-  have o₂ := pos (x := c * ((l + (c' * d + s' * e)) * -e)) (by enclose)
-  have o₃ := pos (x := c * s) (by enclose)
-  linarith only [mul_pos (mul_pos o₁ (pos ip)) (r0 iν), mul_pos (mul_pos o₃ (pos iw)) (t0 iν), congrArg (sin σ * ·) eν,
-    mul_le_mul_of_nonneg_left x1 o₁.le, mul_le_mul_of_nonneg_left y1 o₂.le, mul_nonpos_of_nonneg_of_nonpos o₃.le key]
+  have jν := round iν (a := 2.25) (b := 3.2)
+  have a := mul_nonneg o₄.le (r0 jν).le
+  have b := mul_nonneg o₅.le (t0 jν).le
+  have c := mul_nonneg o₃.le key.le
+  have d₁ := congrArg (sin σ * ·) eν
+  have d₂ := mul_le_mul_of_nonneg_left x1 (mul_pos (pos fs) o₁).le
+  have d₃ := mul_le_mul_of_nonneg_left y1 (mul_pos (pos rc) o₂).le
+  have u0 := eq_zero_of o₄ (r0 jν).le (by linarith only [b, c, d₁, d₂, d₃])
+  have v0 := eq_zero_of o₅ (t0 jν).le (by linarith only [a, c, d₁, d₂, d₃])
+  have k0 := eq_zero_of o₃ key.le (by linarith only [a, b, d₁, d₂, d₃])
+  -- a smaller and a larger `ν` give the signs of `sin σ`
+  have iν := bounds iν 2.26 3.19
+  push_cast at iν
+  have sσ : sin σ = 0 := by
+    nlinarith only [u0, (r0 (ν := 2.25) (mem_ends (by norm_num))).le, (r0 (ν := 3.2) (mem_ends (by norm_num))).le, iν.1, iν.2]
+  have sρ : sin ρ = 0 := by linear_combination u0 - ν * sσ
+  have sτ : sin τ = 0 := by linear_combination v0 - ν * sσ
+  rw [sρ, mul_zero] at x1
+  rw [sσ, mul_zero] at y1
+  have w0 := congrArg (w * ·) sτ
+  have x0 := (mul_nonneg_iff_of_pos_left (pos rc)).1 x1
+  have y0 := (mul_nonneg_iff_of_pos_left (pos fs)).1 y1
+  exact ⟨(r0 jν).eq u0.le, ⟨dir_add sρ (pos (hr.diff (.mk ic is)).1), dir_add sσ (pos (hf.diff (.mk ic is)).1),
+    dir_add sτ (pos (ht.diff (.mk ic is)).1), dir_add (key.eq k0.le) (pos (hg.diff (.mk id ie)).1)⟩,
+    (sub_eq_zero.1 (eq_zero_of o₁ x0 (by linarith only [k0, w0, mul_nonneg o₂.le y0]))).symm,
+    (sub_eq_zero.1 (eq_zero_of o₂ y0 (by linarith only [k0, w0, mul_nonneg o₁.le x0]))).symm⟩
 
 end Vertex

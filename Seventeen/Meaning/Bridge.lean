@@ -88,15 +88,13 @@ theorem Reach.never (H : Reach g P) (hG : G.Ok) (hP : G.Start cells P cuts) (h :
 
 /-- The last places are the table. -/
 theorem Reach.captured (H : Reach bidwell lastPlaces) : Captured := by
-  rintro S hS z ⟨θ, hz⟩ ⟨f, hf, inj⟩
+  rintro S hS z θ hz ⟨f, hf, inj⟩
   have hp := H (hz.widen hS) hf inj
   have bit : ∀ i, bidwell.testBit (home i) := by decide +kernel
   have last : ∀ i, (List.finRange 17).find? (fun j => (home j : ℕ) = home i) = some i := by decide +kernel
   have one : home.Injective := by decide +kernel
   have key (i : Fin 17) := in_table (i := i) (by have := hp _ (home i).2 (bit i); rwa [lastPlaces, last] at this)
   choose φ h1 h2 h3 using key
-  refine ⟨fun i => z (f (home i)), φ, ⟨fun i => ?_, fun i j hij => ?_⟩, fun i => ⟨h2 i, h3 i⟩⟩
-  · rw [← h1 i]; exact hz.1 _
-  · rw [← h1 i, ← h1 j]
-    exact hz.2 _ _ fun e => hij (one (Fin.ext (inj _ (home i).2 (bit i) _ (home j).2 (bit j) e)))
+  have inj' : (fun i => f (home i)).Injective := fun i j h => one (Fin.ext (inj _ (home i).2 (bit i) _ (home j).2 (bit j) h))
+  exact ⟨.ofBijective _ (Finite.injective_iff_bijective.1 inj'), φ, fun i => ⟨h2 i, h3 i⟩, h1⟩
 end Cover

@@ -1,11 +1,13 @@
 -- What is claimed
 import Seventeen.Statement
+import Seventeen.AllBest
 -- Geometry: when two squares are apart, when a point lies in a polygon, how to calculate with real numbers
 import Seventeen.Geometry.Separation
 import Seventeen.Geometry.Polygon
 import Seventeen.Geometry.Ball
--- Bidwell's packing exists
+-- Bidwell's packing exists, and with it a whole family
 import Seventeen.Bidwell.Numbers
+import Seventeen.Bidwell.Family
 import Seventeen.Bidwell.Packing
 -- The checker for certificates, and the proof that it is right
 import Seventeen.Checker.Check
@@ -52,13 +54,21 @@ import Seventeen.Meaning.Captured
 import Seventeen.LastStep.Contacts
 import Seventeen.LastStep.Angles
 import Seventeen.LastStep.NoSmaller
+-- All best packings: in Bidwell's box thirteen squares can't move, and four only as `AllBest.lean` says
+import Seventeen.Best.Parts
+import Seventeen.Best.Rigid
+import Seventeen.Best.Loose
+import Seventeen.Best.Found
 -- Everything together
 import Seventeen.Main
 
-/-! # The smallest square that holds seventeen unit squares is Bidwell's
+/-! # The smallest square that holds seventeen unit squares is Bidwell's, and all packings in it
 
-`Goal` is stated in `Seventeen/Statement.lean`. The build stops here if it is not proved, or if the proof needs more than the three
-standard axioms of Lean. -/
+`Goal` is stated in `Seventeen/Statement.lean`, `AllBest` in `Seventeen/AllBest.lean`. The build stops here if one of them is not proved, or if a
+proof needs more than the three standard axioms of Lean. -/
 example : Goal := goal
 /-- info: 'goal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms goal
+example : AllBest := allBest
+/-- info: 'allBest' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms allBest

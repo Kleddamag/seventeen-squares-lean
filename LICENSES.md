@@ -6,7 +6,7 @@ Everything in this folder is under the MIT License. Its text follows once and ap
   Copyright (c) 2026 Marc Leonard Overbeck
 - **DrTorkal**, proof of s(17), 15 December 2026, licensed by the author on 16 December 2026 "including the code, proof text, diagrams and
   certificates" (https://github.com/jlevy/squares/issues/1253#issuecomment-7764795851). Used here: the plan of the proof, the shapes of
-  cells and tables where they were taken over, and the coordinates of the packing. Copyright (c) 2026 DrTorkal
+  cells and tables where they were taken over, the coordinates of the packing, and the description of all best packings. Copyright (c) 2026 DrTorkal
 - **sq17-lean** by Oscar Fitzharding (https://github.com/ofitzharding/sq17-lean). Used here: the form of the basic definitions in
   `Seventeen/Statement.lean`. Copyright (c) 2026 Oscar Fitzharding
 

@@ -3,16 +3,23 @@ import Seventeen.Geometry.Ball
 /-! The numbers in Bidwell's packing: how large they are, and the five equations between them that make it rigid. -/
 open Real Ball
 
-/-- The angles `θ`, `φ` of the turned squares, the side `L` and two gaps `X`, `Y`. -/
-theorem endpoint {a b L : ℝ} (h : Bidwell a b L) : ∃ θ φ X Y : ℝ,
-    In (dir θ) (ends 0.768228 0.768229, ends 0.640176 0.640177) ∧
-    In (dir φ) (ends 0.802569 0.80257, ends (-0.596559) (-0.596558)) ∧
-    L ∈ ends 4.67552 4.67554 ∧ X ∈ ends 0.8282 0.82821 ∧ Y ∈ ends 0.56206 0.56208 ∧
-    cos θ * (L - 2 - X) + sin θ * (L - 3) = 2 + sin θ * cos θ ∧
-    cos θ * (L - 3) + sin θ * (L - 3 - Y) = 2 ∧
-    cos φ * X - sin φ * Y = 1 ∧
-    2 + cos (θ - φ) + sin (θ - φ) = cos θ * (L - 2) + sin θ * (L - 3) - cos (θ - φ) * (sin φ * Y) ∧
-    sin θ * (L - 2) + cos θ * (L - 3) = 3 := by
+/-- What is known about the directions `(c, s)` and `(d, e)` of the turned squares, two gaps `X`, `Y` and the side `L`. -/
+structure Endpoint (c s d e X Y L : ℝ) : Prop where
+  ic : c ∈ ends 0.768228 0.768229
+  is : s ∈ ends 0.640176 0.640177
+  id : d ∈ ends 0.802569 0.80257
+  ie : e ∈ ends (-0.596559) (-0.596558)
+  iX : X ∈ ends 0.8282 0.82821
+  iY : Y ∈ ends 0.56206 0.56208
+  iL : L ∈ ends 4.67552 4.67554
+  e1 : c * (L - 2 - X) + s * (L - 3) = 2 + s * c
+  e2 : c * (L - 3) + s * (L - 3 - Y) = 2
+  e3 : d * X - e * Y = 1
+  e4 : 2 + (c * d + s * e) + (s * d - c * e) = c * (L - 2) + s * (L - 3) - (c * d + s * e) * (e * Y)
+  e5 : s * (L - 2) + c * (L - 3) = 3
+
+theorem endpoint {a b L : ℝ} (h : Bidwell a b L) : let c := cos (2 * arctan a); let s := sin (2 * arctan a)
+    Endpoint c s (cos (-(2 * arctan b))) (sin (-(2 * arctan b))) ((1 - s) * (1 + c) / c) ((1 - s) / s) L := by
   obtain ⟨ia, ib, h1, h2, h3⟩ := h
   have hθ := mem_dirT (a := 0.3620438933) (b := 0.3620438934) (by push_cast; exact ia) (by norm_num)
   have hφ := mem_dirT (a := 0.3309486747) (b := 0.3309486748) (by push_cast; exact ib) (by norm_num)
@@ -30,10 +37,9 @@ theorem endpoint {a b L : ℝ} (h : Bidwell a b L) : ∃ θ φ X Y : ℝ,
   have s0 := (pos hs).ne'
   have hL : L = (3 + 2 * sin θ + 3 * cos θ) / (sin θ + cos θ) := by
     rw [eq_div_iff (pos (mem_add hs hc)).ne']; linarith
-  refine ⟨θ, -φ, (1 - sin θ) * (1 + cos θ) / cos θ, (1 - sin θ) / sin θ, ⟨hc, hs⟩, ?_⟩
-  rw [dir, cos_neg, sin_neg, sub_neg_eq_add, cos_add, sin_add]
-  refine ⟨⟨hd, he⟩, hL ▸ mem_div (by enclose) (by enclose), mem_div (by enclose) (by enclose),
-    mem_div (by enclose) (by enclose), ?_, ?_, by linarith, ?_, h5⟩
+  rw [cos_neg, sin_neg]
+  refine ⟨hc, hs, hd, he, mem_div (by enclose) (by enclose), mem_div (by enclose) (by enclose),
+    hL ▸ mem_div (by enclose) (by enclose), ?_, ?_, by linarith, ?_, h5⟩
   · field_simp; linear_combination h5
   · field_simp; linear_combination h5
   · linear_combination -h2 - h5 - (cos θ * cos φ - sin θ * sin φ) * h1

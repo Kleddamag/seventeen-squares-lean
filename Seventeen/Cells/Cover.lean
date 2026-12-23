@@ -10,28 +10,64 @@ open Real Set
 /-! ### Moving a packing -/
 
 section
-variable {n : ℕ} {S S' : ℝ} {z z' : Fin n → ℝ × ℝ} {θ : Fin n → ℝ}
+variable {n : ℕ} {S S' : ℝ} {z z' : Fin n → ℝ × ℝ} {θ θ' : Fin n → ℝ}
 
-/-- If `φ` moves the box and all squares, whose angles it multiplies by `s`, it moves the packing. -/
-theorem IsPacking.map (h : IsPacking S (fun i => z i + (S / 2, S / 2)) θ) (s : ℝ) (φ : ℝ × ℝ ≃ₜ ℝ × ℝ)
-    (hs : ∀ i, square (z' i + (S' / 2, S' / 2)) (s * θ i) = φ ⁻¹' square (z i + (S / 2, S / 2)) (θ i))
-    (hb : φ ⁻¹' Icc 0 S ×ˢ Icc 0 S ⊆ Icc 0 S' ×ˢ Icc 0 S') :
-    IsPacking S' (fun i => z' i + (S' / 2, S' / 2)) fun i => s * θ i := by
+/-- If `φ` moves the box into the new box and the squares, with other numbers, to the new squares, these are a packing. -/
+theorem IsPacking.map (h : IsPacking S z θ) (φ : ℝ × ℝ ≃ₜ ℝ × ℝ) (hb : Icc 0 S ×ˢ Icc 0 S ⊆ φ ⁻¹' Icc 0 S' ×ˢ Icc 0 S') (e : Fin n ↪ Fin n)
+    (hs : ∀ i, φ ⁻¹' square (z' i) (θ' i) = square (z (e i)) (θ (e i))) : IsPacking S' z' θ' := by
   refine ⟨fun i => ?_, fun i j hij => ?_⟩
-  · rw [hs]; exact (preimage_mono (h.1 i)).trans hb
-  · rw [hs, hs, ← φ.preimage_interior, ← φ.preimage_interior]; exact (h.2 i j hij).preimage φ
+  · rw [← φ.surjective.preimage_subset_preimage_iff, hs]; exact (h.1 _).trans hb
+  · rw [← disjoint_preimage_iff φ.surjective, φ.preimage_interior, φ.preimage_interior, hs, hs]; exact h.2 _ _ (e.injective.ne hij)
 
 /-- A packing stays one in the middle of a larger box. -/
 theorem IsPacking.widen (h : IsPacking S (fun i => z i + (S / 2, S / 2)) θ) (hS : S ≤ S') :
     IsPacking S' (fun i => z i + (S' / 2, S' / 2)) θ := by
-  have := h.map (z' := z) (S' := S') 1 (.addRight ((S - S') / 2, (S - S') / 2)) (fun i => ?_) fun p hp => ?_
-  · simpa only [one_mul] using this
-  · ext p
-    simp only [square, mem_preimage, mem_ofPred_eq, Homeomorph.coe_addRight, Prod.fst_add, Prod.snd_add, one_mul]
-    ring_nf
+  refine h.map (.addRight ((S' - S) / 2, (S' - S) / 2)) (fun p hp => ?_) (.refl _) fun i => ?_
   · simp [-Icc_prod_Icc] at hp ⊢
     constructor <;> constructor <;> linarith
+  · ext p
+    simp only [square, mem_preimage, mem_ofPred_eq, Homeomorph.coe_addRight, Prod.fst_add, Prod.snd_add, Function.Embedding.refl_apply]
+    ring_nf
 end
+
+/-! ### The eight symmetries of the box -/
+
+/-- The mirrors `(x, y) ↦ (y, x)` and `(x, y) ↦ (L - x, y)` of the box `[0, L] × [0, L]`, for even and for odd `n`. -/
+noncomputable def mirror (L : ℝ) (n : ℕ) : ℝ × ℝ ≃ₜ ℝ × ℝ := if n % 2 = 0 then .prodComm ℝ ℝ else (Homeomorph.subLeft L).prodCongr (.refl ℝ)
+/-- The two mirrors by turns, `n` times: for `n < 8` these are all symmetries. With `L = 0` they act on points measured from the middle. -/
+noncomputable def move (L : ℝ) : ℕ → ℝ × ℝ ≃ₜ ℝ × ℝ
+  | 0 => .refl _
+  | n + 1 => (move L n).trans (mirror L n)
+
+theorem move_box (L : ℝ) : ∀ n, Icc 0 L ×ˢ Icc 0 L ⊆ move L n ⁻¹' Icc 0 L ×ˢ Icc 0 L
+  | 0 => subset_rfl
+  | n + 1 => (move_box L n).trans fun p hp => by
+    simp only [move, mirror, mem_preimage, Homeomorph.trans_apply] at hp ⊢
+    generalize move L n p = q at *
+    split_ifs <;> simp [-Icc_prod_Icc] at hp ⊢ <;> constructor <;> constructor <;> linarith
+
+theorem move_middle (L : ℝ) (p : ℝ × ℝ) : ∀ n, move L n (p + (L / 2, L / 2)) = move 0 n p + (L / 2, L / 2)
+  | 0 => rfl
+  | n + 1 => by
+    simp only [move, mirror, Homeomorph.trans_apply, move_middle L p n]
+    split_ifs <;> ext <;> simp; ring
+
+/-- Each mirror changes the sign of the angles. -/
+theorem move_square (L : ℝ) (x : ℝ × ℝ) (θ : ℝ) : ∀ n, move L n ⁻¹' square (move L n x) ((-1) ^ n * θ) = square x θ
+  | 0 => by simp [move]
+  | n + 1 => by
+    rw [← move_square L x θ n]
+    ext p
+    simp only [move, mirror, mem_preimage, Homeomorph.trans_apply, square, mem_ofPred_eq, pow_succ, mul_neg_one, neg_mul, cos_neg, sin_neg]
+    split_ifs
+    · simp only [Homeomorph.coe_prodComm, Prod.fst_swap, Prod.snd_swap]
+      rw [and_comm]; ring_nf
+    · simp only [Homeomorph.coe_prodCongr, Prod.map, Homeomorph.coe_subLeft, Homeomorph.refl_apply, id]
+      rw [← abs_neg]; ring_nf
+
+theorem IsPacking.moved {n : ℕ} {L : ℝ} {z : Fin n → ℝ × ℝ} {θ : Fin n → ℝ} (h : IsPacking L (fun i => z i + (L / 2, L / 2)) θ) (k : ℕ) :
+    IsPacking L (fun i => move 0 k (z i) + (L / 2, L / 2)) fun i => (-1) ^ k * θ i :=
+  h.map (move L k) (move_box L k) (.refl _) fun i => by rw [← move_middle, move_square]; rfl
 
 namespace Cover
 open Cells
@@ -43,42 +79,20 @@ def Centres (S : ℝ) (z : Fin 17 → ℝ × ℝ) : Prop := ∃ θ, IsPacking S 
 def Has (g : ℕ) (z : Fin 17 → ℝ × ℝ) : Prop := ∃ f : ℕ → Fin 17, (∀ c < 21, g.testBit c → At c (z (f c))) ∧
   ∀ c < 21, g.testBit c → ∀ c' < 21, g.testBit c' → f c = f c' → c = c'
 
-/-! ### The eight symmetries of the box -/
-
-variable {S : ℝ} {z : Fin 17 → ℝ × ℝ}
-
-theorem Centres.swap : Centres S z → Centres S fun i => ((z i).2, (z i).1) := fun ⟨θ, h⟩ => by
-  refine ⟨_, h.map (-1) (Homeomorph.prodComm ℝ ℝ) (fun i => ?_) fun p hp => ?_⟩
-  · ext p
-    simp only [square, mem_preimage, mem_ofPred_eq, Homeomorph.coe_prodComm, Prod.fst_swap, Prod.snd_swap, Prod.fst_add,
-      Prod.snd_add, neg_one_mul, cos_neg, sin_neg]
-    rw [and_comm]; ring_nf
-  · simp at hp ⊢; tauto
-
-theorem Centres.flip : Centres S z → Centres S fun i => (-(z i).1, (z i).2) := fun ⟨θ, h⟩ => by
-  refine ⟨_, h.map (-1) ((Homeomorph.subLeft S).prodCongr (.refl ℝ)) (fun i => ?_) fun p hp => ?_⟩
-  · ext p
-    simp only [square, mem_preimage, mem_ofPred_eq, Homeomorph.coe_prodCongr, Prod.map, Homeomorph.coe_subLeft,
-      Homeomorph.refl_apply, Prod.fst_add, Prod.snd_add, neg_one_mul, cos_neg, sin_neg, id]
-    rw [← abs_neg]; ring_nf
-  · simp [-Icc_prod_Icc] at hp ⊢; constructor <;> constructor <;> linarith
-
-/-- The two mirrors by turns, `n` times: for `n < 8` these are all symmetries. This is what they do to a point … -/
-def move : ℕ → ℝ × ℝ → ℝ × ℝ
-  | 0, p => p
-  | n + 1, p => let (x, y) := move n p; if n % 2 = 0 then (y, x) else (-x, y)
-/-- … and to a cell. -/
+/-- What the symmetries do to a cell. -/
 def walk : ℕ → Fin 21 → Fin 21
   | 0, c => c
   | n + 1, c => if n % 2 = 0 then swap (walk n c) else flip (walk n c)
 
-theorem at_walk {c : Fin 21} {p : ℝ × ℝ} (h : At c p) : ∀ n, At (walk n c) (move n p)
+theorem at_walk {c : Fin 21} {p : ℝ × ℝ} (h : At c p) : ∀ n, At (walk n c) (move 0 n p)
   | 0 => h
-  | n + 1 => by simp only [walk, move]; split_ifs; exacts [(at_walk h n).swap, (at_walk h n).flip]
+  | n + 1 => by
+    simp only [walk, move, mirror, Homeomorph.trans_apply]; split_ifs
+    exacts [(at_walk h n).swap, by simpa [Prod.map] using (at_walk h n).flip]
 
-theorem Centres.move (h : Centres S z) : ∀ n, Centres S fun i => move n (z i)
-  | 0 => h
-  | n + 1 => by simp only [Cover.move]; split_ifs; exacts [(h.move n).swap, (h.move n).flip]
+variable {S : ℝ} {z : Fin 17 → ℝ × ℝ}
+
+theorem Centres.moved (h : Centres S z) (n : ℕ) : Centres S fun i => move 0 n (z i) := let ⟨_, h⟩ := h; ⟨_, h.moved n⟩
 
 theorem Centres.le (h : Centres S z) (i : Fin 17) :
     |(z i).1| ≤ (S - 1) / 2 ∧ |(z i).2| ≤ (S - 1) / 2 := by
@@ -109,24 +123,24 @@ def Single (c : ℕ) : Prop := ∀ z, Centres 4.6756 z → ∀ i j, At c (z i) �
 def Impossible (g : ℕ) : Prop := ∀ z, Centres 4.6756 z → ¬ Has g z
 /-- Bidwell's cells -/
 def bidwell : ℕ := 1998842
-/-- A packing with squares in Bidwell's cells is in the table, with suitable names for its squares and angles. -/
-def Captured : Prop := ∀ S ≤ 4.6756, ∀ z, Centres S z → Has bidwell z →
-  ∃ z' θ, IsPacking S (fun i => z' i + (S / 2, S / 2)) θ ∧ Fits middle z' θ
+/-- A packing with squares in Bidwell's cells is in the table, with suitable names `e` for its squares and other angles for the same squares. -/
+def Captured : Prop := ∀ S ≤ 4.6756, ∀ z θ, IsPacking S (fun i => z i + (S / 2, S / 2)) θ → Has bidwell z →
+  ∃ (e : Equiv.Perm (Fin 17)) (θ' : Fin 17 → ℝ), Fits middle (z ∘ e) θ' ∧ ∀ i x, square x (θ (e i)) = square x (θ' i)
 
-/-- **The search is complete.** -/
+/-- **The search is complete.** A symmetry moves every packing, with other numbers, to one in the table. -/
 theorem search {groups : List ℕ} (single : ∀ c ∈ [0, 1, 9, 13, 17], Single c) (impossible : ∀ g ∈ groups, Impossible g)
-    (captured : Captured) (test : covers (bidwell :: groups)) (hS : S ≤ 4.6756) (h : Packs 17 S) :
-    ∃ z θ, IsPacking S (fun i => z i + (S / 2, S / 2)) θ ∧ Fits middle z θ := by
-  obtain ⟨z, θ, h⟩ := h
-  have hz : Centres S fun i => z i - (S / 2, S / 2) := ⟨θ, by simpa using h⟩
-  generalize (fun i => z i - (S / 2, S / 2)) = z at hz
-  have big : Centres 4.6756 z := hz.imp fun _ h => h.widen hS
+    (captured : Captured) (test : covers (bidwell :: groups)) (hS : S ≤ 4.6756) {θ : Fin 17 → ℝ} (h : IsPacking S z θ) :
+    ∃ n < 8, ∃ (e : Equiv.Perm (Fin 17)) (z' : Fin 17 → ℝ × ℝ) (θ' : Fin 17 → ℝ), IsPacking S (fun i => z' i + (S / 2, S / 2)) θ' ∧
+      Fits middle z' θ' ∧ ∀ i, move S n ⁻¹' square (z' i + (S / 2, S / 2)) (θ' i) = square (z (e i)) (θ (e i)) := by
+  obtain ⟨z, rfl⟩ : ∃ y : Fin 17 → ℝ × ℝ, z = fun i => y i + (S / 2, S / 2) := ⟨fun i => z i - (S / 2, S / 2), by simp⟩
+  have hz : Centres S z := ⟨θ, h⟩
+  have big : Centres 4.6756 z := ⟨θ, h.widen hS⟩
   -- a cell for each square, and no cell twice
   have : ∀ i, ∃ c : Fin 21, At c (z i) := fun i => cover ⟨by linarith [(hz.le i).1], by linarith [(hz.le i).2]⟩
   choose a ha using this
   have inj : a.Injective := fun i j e => by
     obtain ⟨n, hn⟩ := (by decide +kernel : ∀ c, ∃ n : Fin 8, (walk n c : ℕ) ∈ [0, 1, 9, 13, 17]) (a i)
-    exact single _ hn _ (big.move n) i j (at_walk (ha i) n) (e ▸ at_walk (ha j) n)
+    exact single _ hn _ (big.moved n) i j (at_walk (ha i) n) (e ▸ at_walk (ha j) n)
   -- the four empty cells
   have four : (Finset.univ.image a)ᶜ.card = 4 := by
     rw [Finset.card_compl, Finset.card_image_of_injective _ inj]; rfl
@@ -143,8 +157,12 @@ theorem search {groups : List ℕ} (single : ∀ c ∈ [0, 1, 9, 13, 17], Single
     obtain ⟨m, rfl⟩ : d ∈ range e := by simpa [e] using fun i hi => H i (by rw [hi])
     exact empty m hb
   choose! f hf using this
-  have has : Has g fun i => move n (z i) := ⟨f, fun c hc hb => by simpa only [hf c hc hb] using at_walk (ha (f c)) n,
+  have has : Has g fun i => move 0 n (z i) := ⟨f, fun c hc hb => by simpa only [hf c hc hb] using at_walk (ha (f c)) n,
     fun c hc hb c' hc' hb' e => by rw [← hf c hc hb, e, hf c' hc' hb']⟩
   obtain rfl | hg := List.mem_cons.1 hg
-  exacts [captured S hS _ (hz.move n) has, absurd has (impossible g hg _ (big.move n))]
+  · obtain ⟨e, θ', fits, same⟩ := captured S hS _ _ (h.moved n) has
+    have back (i) : move S n ⁻¹' square (move 0 n (z (e i)) + (S / 2, S / 2)) (θ' i) = square (z (e i) + (S / 2, S / 2)) (θ (e i)) := by
+      rw [← same, ← move_middle, move_square]
+    exact ⟨n, hn, e, _, θ', h.map (move S n) (move_box S n) e.toEmbedding back, fits, back⟩
+  · exact absurd has (impossible g hg _ (big.moved n))
 end Cover
